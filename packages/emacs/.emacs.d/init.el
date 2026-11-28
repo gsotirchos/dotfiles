@@ -2596,6 +2596,9 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
     (add-hook 'post-self-insert-hook #'my/org-close-math-delimiter 60 t)
     (add-hook 'post-self-insert-hook #'my/electric-pair-skip-math-closer nil t))
   (add-hook 'org-mode-hook #'my/org-mode-hook)
+  (defun patch/org-fold-show-context-empty-lines (&rest _)
+    "Show separator lines above headings revealed by `org-fold-show-context'."
+    (org-cycle-show-empty-lines t))
   :init
   (when (eq system-type 'darwin)
     (setenv "LIBGS" "/opt/homebrew/lib/libgs.dylib"))
@@ -2606,7 +2609,8 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
   (org-set-emph-re 'org-emphasis-regexp-components
                    '("-[:space:]('\"{[" "][:space:].,:!?;'\")}\\[-" "[:space:]" "." 1))
   (face-spec-set 'org-latex-and-related '((t (:foreground unspecified)))
-                 'face-override-spec))
+                 'face-override-spec)
+  (advice-add 'org-fold-show-context :after #'patch/org-fold-show-context-empty-lines))
 
 (use-package org-src
   :ensure nil
