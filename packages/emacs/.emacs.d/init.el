@@ -2147,12 +2147,24 @@ inside a comment."
     "Apheleia-format the buffer, else fall back to `prog-fill-reindent-defun'."
     (interactive "P")
     (my/apheleia-format-or #'prog-fill-reindent-defun arg))
+  (defun patch/apheleia-apply-rcs-patch (apply content-buffer patch-buffer)
+    "APPLY PATCH-BUFFER to a copy of CONTENT-BUFFER, then copy back the changes.
+APPLY replaces each changed line whole, collapsing onto its start the
+folds, markers and overlays that end inside it; `replace-region-contents'
+changes only the characters that differ."
+    (with-temp-buffer
+      (insert-buffer-substring content-buffer)
+      (funcall apply (current-buffer) patch-buffer)
+      (let ((patched (current-buffer)))
+        (with-current-buffer content-buffer
+          (replace-region-contents (point-min) (point-max) patched)))))
   :bind (([remap fill-paragraph] . my/apheleia-format-or-fill-paragraph)
          ([remap prog-fill-reindent-defun] . my/apheleia-format-or-prog-fill))
   :custom (apheleia-skip-functions '(evil-insert-state-p my/apheleia-busy-p))
   :init (advice-add 'save-buffer :after #'my/apheleia-format-after-save)
   :config
   (apheleia-global-mode 1)
+  (advice-add 'apheleia--apply-rcs-patch :around #'patch/apheleia-apply-rcs-patch)
   (setf (alist-get 'ruff apheleia-formatters)
         '("ruff" "format" "--stdin-filename" filepath "-"))
   ;; Also sorts imports where the ruff config sets `extend-select = ["I"]'.
