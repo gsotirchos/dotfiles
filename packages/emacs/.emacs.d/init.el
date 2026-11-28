@@ -1254,7 +1254,26 @@ The upstream path-based name exceeds NAME_MAX for deeply nested files."
   ;; TODO: Drop once https://github.com/dgutov/diff-hl/issues/274 is fixed.
   (defun patch/diff-hl-flydiff-diff-switches (changes-buffer &rest args)
     (diff-hl-with-diff-switches (apply changes-buffer args)))
+  ;; TODO: Drop once Emacs's `vertical-motion' finds the screen lines of a
+  ;; line that starts with a display string (bug report pending).
+  (defun patch/diff-hl-add-highlighting-after-bol
+      (add-highlighting type shape &optional ovl)
+    "Call ADD-HIGHLIGHTING with an overlay one character into the line.
+At the start of a wrapped line, the overlay's `before-string' makes
+`vertical-motion' miss the line's continuation rows.  TYPE, SHAPE and
+OVL are as for `diff-hl-add-highlighting'."
+    (if (or ovl (eolp))
+        (funcall add-highlighting type shape ovl)
+      (let ((pos (1+ (point))))
+        (funcall add-highlighting type shape
+                 (or (seq-find (lambda (o)
+                                 (and (overlay-get o 'diff-hl)
+                                      (= (overlay-end o) pos)))
+                               (overlays-in pos pos))
+                     (make-overlay pos pos))))))
   :config
+  (advice-add 'diff-hl-add-highlighting :around
+              #'patch/diff-hl-add-highlighting-after-bol)
   (advice-add 'diff-hl-make-temp-file-name :override
               #'patch/diff-hl-make-temp-file-name)
   (advice-add 'diff-hl-flydiff-changes-buffer :around
