@@ -1,6 +1,7 @@
 - Clean code: KISS, DRY, SRP, least surprise, descriptive names, SLAP. Comments only for what syntax can't say (source/standard URLs, issue refs, TODO limitations); refactor unclear code instead of commenting it. Config-file comments: what the param does, effect of changing it, units.
 - Reuse the underlying tool's parameter names (e.g. `line_spacing`), no new aliases/anchors unless one value is reused in several places.
 - Prose (docs, comments, commits, MRs): concrete subject first, state the fact directly; no generalization-then-reveal.
+- ASCII only in code and text files: spell symbols out in code, comments and docstrings (`alpha`, `sigma^2`, `inv(J^T J)`, `->`, `180 degrees`); in markup that renders math, use LaTeX math (Markdown `$\alpha$`, `$q_{\mathrm{new}}$`; RST `:math:`).
 - Smallest mechanism that works; no unrequested guards/scaffolding. Before writing any helper (tests included), look for it in the repo, its dependencies and the platform's standard tools, and say in the reply what you reuse or why none fits.
   - "Why none fits" is a measured gap on the task's data that the user would act on, not a difference in method or a reason carried over from an earlier note. Without one, use the existing tool, list the difference as a possible follow-up, and let the user decide.
   - When a hand-rolled version needs a workaround or grows a feature the existing tool already has, stop and re-check the existing tool before adding the next patch.
@@ -19,5 +20,7 @@
 - Python packages: pipx/conda/venv only, never system-wide.
 - C/C++: include the project's own headers (generated ones too) with quotes, "pkg/x.hpp"; angle brackets only for external/system headers.
 - Shell utils are aliased (`grep`=`rg -p`, `find`=`fd`, `rm`=`trash`, `cp`/`mv`/`ln` prompt, `ls`/`mkdir` add flags): prefix them with `env` in my tool calls and in every command or script I hand over to run.
+- Heavy builds/tests (go test ./..., make test, compilers): cap at half the cores (8 of 16), e.g. `GOMAXPROCS=8 GOFLAGS=-p=8 nice -n 10 …`, `make -j8`.
+- Test only what a change can reach: the changed packages and their importers (`go list` reverse deps), plus a sibling a changed output feeds; leave the full suite to CI and say so, even when a repo's done-definition asks for it locally.
 - Never `pkill -f`/`pgrep -f` a literal inside `bash -c`/`docker exec … bash -c` (self-match); track PIDs or use `timeout`; never kill by name in shared containers.
 - Memories: general lessons go to `~/.dotfiles/packages/claude/.claude/CLAUDE.md`, ROS/dev-container ones to `~/.dotfiles/packages/claude/.claude/context/{ros,devcontainer}.md` (injected by the SessionStart hook) (propose first, keep terse); project memory only for workspace-specific facts.
