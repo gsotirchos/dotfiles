@@ -1215,7 +1215,9 @@ the pixel scrolling of any other window under the mouse."
   (diff-hl-margin-symbols-alist
    '((insert . "+") (delete . "-") (change . "~")
      (unknown . "?") (ignored . "i")))
-  :hook (find-file . my/diff-hl-enable)
+  :hook
+  (find-file . my/diff-hl-enable)
+  (magit-post-refresh . my/diff-hl-enable-in-repo)
   :preface
   (defun my/diff-hl-enable ()
     "Enable diff-hl (margin display, live updates) in vc-tracked buffers.
@@ -1226,6 +1228,18 @@ Remote files are skipped (`diff-hl-flydiff-update' already ignores them)."
       (diff-hl-margin-mode 1)
       (diff-hl-flydiff-mode 1)
       (diff-hl-mode 1)))
+  (defun my/diff-hl-enable-in-repo ()
+    "Run `my/diff-hl-enable' in the current repository's untracked buffers.
+VC caches a file visited while untracked as having no backend until
+`vc-refresh-state', so committing it later leaves it without diff-hl."
+    (when-let* ((topdir (magit-toplevel)))
+      (dolist (buffer (buffer-list))
+        (with-current-buffer buffer
+          (when (and buffer-file-name
+                     (not vc-mode)
+                     (file-in-directory-p buffer-file-name topdir))
+            (vc-refresh-state)
+            (my/diff-hl-enable))))))
   (defun my/diff-hl-faces (&rest _)
     "Make diff-hl faces follow the theme's diff faces."
     (pcase-dolist (`(,hl-face . ,diff-face)
