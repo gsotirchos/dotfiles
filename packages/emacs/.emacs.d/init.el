@@ -255,6 +255,27 @@ Callers edit their own entries of it in place, so modes sharing it compose."
   (when (file-exists-p custom-file)
     (load custom-file t)))
 
+(use-package package-vc
+  :ensure nil
+  :demand t
+  :custom
+  (package-vc-selected-packages
+   ;; TODO: Return to the released Org once Org 10.0, which carries the
+   ;; asynchronous LaTeX preview system, is on GNU ELPA, following
+   ;; docs/ORG-LATEX-PREVIEW-MERGE.md.
+   `((org :url "https://git.savannah.gnu.org/git/emacs/org-mode.git" :branch "main"
+          :lisp-dir "lisp" :make "autoloads")
+     ,@(when (eq system-type 'gnu/linux)
+         ;; Not named sysml-mode: MELPA has an unrelated package of that name.
+         ;; TODO: Pin :branch to the first OpenSysML release tag with PR #2806.
+         '((opensysml :url "https://github.com/Open-MBEE/OpenSysML" :lisp-dir "editors/emacs"
+                      :main-file "sysml-mode.el" :ignored-files ("sysml-lsp.el"))))))
+  (package-vc-allow-build-commands '(org))
+  :config
+  (unless (seq-every-p (lambda (spec) (assq (car spec) package-alist))
+                       package-vc-selected-packages)
+    (package-vc-install-selected-packages)))
+
 (use-package autorevert
   :after no-littering
   :ensure nil
@@ -2054,18 +2075,6 @@ files it reads itself, such as relative schemas, on the local disk."
        ;; eglot-semantic-token-types (remove "namespace" eglot-semantic-token-types)
        eglot-semantic-token-modifiers (remove "defaultLibrary" eglot-semantic-token-modifiers))))
   (add-hook 'eglot-managed-mode-hook #'my/eglot-keep-c-library-fontification)
-  (defun my/eglot-keep-sysml-keyword-fontification ()
-    "Stop sysml-lsp's semantic tokens recolouring what `sysml-mode' colours.
-The mode colours keywords by group, which the server's single keyword type
-would flatten, and it marks a declaration's name itself."
-    (when (derived-mode-p 'sysml-base-mode)
-      (setq-local
-       eglot-semantic-token-types
-       (seq-difference eglot-semantic-token-types '("keyword" "comment" "string" "number"))
-       eglot-semantic-token-modifiers
-       (seq-difference eglot-semantic-token-modifiers
-                       '("declaration" "definition" "readonly" "abstract")))))
-  (add-hook 'eglot-managed-mode-hook #'my/eglot-keep-sysml-keyword-fontification)
   (defun my/eglot-require-completion-prefix (fn &rest args)
     "Suppress the advised Capf's result when nothing precedes point."
     (let ((res (apply fn args)))
@@ -2123,8 +2132,7 @@ would flatten, and it marks a declaration's name itself."
                      "--completion-style=detailed"
                      "--query-driver=/usr/bin/*,**/.pixi/envs/**/bin/*")))
   (add-to-list 'eglot-server-programs
-               '((nxml-mode :language-id "xml") . my/eglot-lemminx-contact))
-  (add-to-list 'eglot-server-programs '((sysml-mode kerml-mode) "sysml-lsp")))
+               '((nxml-mode :language-id "xml") . my/eglot-lemminx-contact)))
 
 (use-package apheleia
   :defer 1
@@ -2460,23 +2468,24 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
 
 ;; SysML
 
-;; Vendored from https://github.com/Open-MBEE/OpenSysML editors/emacs at
-;; af30460 (Apache-2.0), with sysml-diagram.el ported from lsp-mode to Eglot.
 (use-package sysml-mode
   :ensure nil
-  :load-path "site-lisp/"
-  :mode (("\\.sysml\\'" . sysml-mode)
-         ("\\.kerml\\'" . kerml-mode))
+  :if (eq system-type 'gnu/linux)
   :preface
   (defun my/sysml-base-mode-hook ()
     (my/set-local-indent-width sysml-indent-offset))
   (add-hook 'sysml-base-mode-hook #'my/sysml-base-mode-hook))
 
+(use-package sysml-eglot
+  :ensure nil
+  :if (eq system-type 'gnu/linux)
+  :after eglot
+  :demand t)
+
 (use-package sysml-diagram
   :ensure nil
-  :load-path "site-lisp/"
+  :if (eq system-type 'gnu/linux)
   :after sysml-mode
-  :commands (sysml-diagram-show)
   :bind (:map sysml-base-mode-map ("C-c C-v" . sysml-diagram-show))
   :preface
   (defun my/sysml-diagram-mode-hook ()
@@ -2581,13 +2590,6 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
   :hook ((org-mode . org-latex-preview-mode)
          (org-babel-after-execute . org-link-preview-refresh))
   :custom
-  ;; TODO: Return to the released Org once Org 10.0, which carries the
-  ;; asynchronous LaTeX preview system, is on GNU ELPA, following
-  ;; docs/ORG-LATEX-PREVIEW-MERGE.md.
-  (package-vc-selected-packages
-   '((org :url "https://git.savannah.gnu.org/git/emacs/org-mode.git" :branch "main"
-          :lisp-dir "lisp" :make "autoloads")))
-  (package-vc-allow-build-commands '(org))
   (org-startup-with-latex-preview t)
   (org-startup-with-inline-images t)
   (org-startup-truncated nil)
@@ -2647,8 +2649,6 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
   :init
   (when (eq system-type 'darwin)
     (setenv "LIBGS" "/opt/homebrew/lib/libgs.dylib"))
-  (unless (assq 'org package-alist)
-    (package-vc-install-selected-packages))
   :config
   ;; Also fontify emphasis inside link descriptions, e.g. [[url][~code~]],
   (org-set-emph-re 'org-emphasis-regexp-components
