@@ -831,6 +831,12 @@ scroll was undone, so the window only moved when it crossed a line."
   (global-set-key [remap backward-kill-word] #'evil-delete-backward-word)
   (global-set-key (kbd "M-v") #'yank)
   (evil-define-key* 'insert 'global (kbd "C-v") #'ignore)
+  ;; In prog-mode only: elsewhere gi stays `evil-insert-resume'.
+  (evil-define-key* 'normal prog-mode-map
+    "gD" #'xref-find-definitions
+    "gi" #'xref-find-references)
+  (dolist (command '(xref-find-definitions xref-find-references))
+    (evil-set-command-property command :jump t))
   (evil-define-key* 'motion 'global
     "j" #'evil-next-visual-line
     "k" #'evil-previous-visual-line
@@ -2113,14 +2119,24 @@ files it reads itself, such as relative schemas, on the local disk."
   (advice-add 'eglot--connect :around #'my/prevent-in-home-dir-advice)
   (advice-add 'eglot-completion-at-point :around #'my/eglot-require-completion-prefix)
   (advice-add 'eglot-register-capability :around #'patch/eglot-tolerate-watch-limit)
+  (defun my/eglot-if-capable (capability command &optional fallback)
+    "Return a key binding to COMMAND while the server has CAPABILITY.
+Otherwise the key runs FALLBACK, or with no FALLBACK the binding of the
+keymaps below."
+    `(menu-item "" ,command
+                :filter ,(lambda (command)
+                           (if (eglot-server-capable capability) command fallback))))
   (evil-define-key 'normal eglot-mode-map
-    "gd" #'eglot-find-declaration
-    "gD" #'eglot-find-typeDefinition
-    "gi" #'eglot-find-implementation)
+    ;; Not the default `evil-goto-definition': its imenu step matches by
+    ;; name alone, so it can jump to a same-named element of the buffer.
+    "gd" (my/eglot-if-capable :declarationProvider #'eglot-find-declaration
+                              #'xref-find-definitions)
+    "gD" (my/eglot-if-capable :typeDefinitionProvider #'eglot-find-typeDefinition)
+    "gi" (my/eglot-if-capable :implementationProvider #'eglot-find-implementation))
   (with-eval-after-load 'evil
     (dolist (command '(eglot-find-declaration
-                       eglot-find-implementation
-                       eglot-find-typeDefinition))
+                       eglot-find-typeDefinition
+                       eglot-find-implementation))
       (evil-set-command-property command :jump t)))
   (add-to-list 'eglot-server-programs
                `(python-base-mode
