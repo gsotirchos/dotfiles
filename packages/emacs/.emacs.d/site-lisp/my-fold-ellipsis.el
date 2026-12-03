@@ -27,6 +27,7 @@
 
 ;;; Code:
 
+(require 'hl-line)
 (require 'my-theme-color)
 
 (declare-function my/buffer-display-table "init" ())
@@ -103,6 +104,19 @@ of a buffer-local table stay as their owners left them."
                   (not (overlay-get o 'invisible)))
              (overlay-put o 'display nil))))))
 
+(defun my/fold-ellipsis-clear-eol (from to flag &rest _)
+  "Keep an `:extend' face on the newline at TO from trailing the fold marker.
+That newline ends the line of the fold that FLAG closes over FROM to TO, so
+redisplay extends its face past the marker; a fenced code block closing the
+fold paints its background there.  The mask yields to `hl-line'."
+  (remove-overlays from (1+ to) 'my/fold-ellipsis-eol t)
+  (when flag
+    (let ((o (make-overlay to (1+ to))))
+      (overlay-put o 'my/fold-ellipsis-eol t)
+      (overlay-put o 'evaporate t)
+      (overlay-put o 'priority (1- hl-line-overlay-priority))
+      (overlay-put o 'face '(:inherit default :extend t)))))
+
 (defun my/fold-ellipsis-treesit-fold-text (&rest _)
   "Return the marker `treesit-fold' shows in place of the text it hides."
   (my/fold-ellipsis-string))
@@ -126,6 +140,7 @@ ellipsis from, and the `display' property of the fold overlays made by
         (add-hook 'after-load-theme-hook #'my/customize-fold-ellipsis)
         (add-hook 'buffer-face-mode-hook #'my/fold-ellipsis-set-display-table)
         (advice-add 'outline-flag-region :after #'my/fold-ellipsis-mark-overlay)
+        (advice-add 'outline-flag-region :after #'my/fold-ellipsis-clear-eol)
         (advice-add 'treesit-fold--format-overlay-text
                     :override #'my/fold-ellipsis-treesit-fold-text)
         ;; Set before hideshow loads: its `defcustom' leaves a value that is
@@ -141,6 +156,7 @@ ellipsis from, and the `display' property of the fold overlays made by
     (remove-hook 'after-load-theme-hook #'my/customize-fold-ellipsis)
     (remove-hook 'buffer-face-mode-hook #'my/fold-ellipsis-set-display-table)
     (advice-remove 'outline-flag-region #'my/fold-ellipsis-mark-overlay)
+    (advice-remove 'outline-flag-region #'my/fold-ellipsis-clear-eol)
     (advice-remove 'treesit-fold--format-overlay-text
                    #'my/fold-ellipsis-treesit-fold-text)
     (setq hs-set-up-overlay my/fold-ellipsis-saved-hs-set-up-overlay)
