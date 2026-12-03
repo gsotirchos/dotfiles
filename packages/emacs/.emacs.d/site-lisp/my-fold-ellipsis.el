@@ -84,14 +84,12 @@ folding through the display table, which boxes each glyph separately.")
 Only the `selective-display' slot is edited, in place, so the other entries
 of a buffer-local table stay as their owners left them."
   (when (or buffer-display-table (my/variable-pitch-p))
-    (set-display-table-slot
-     (my/buffer-display-table) 'selective-display
-     (if (my/variable-pitch-p)
-         (my/fold-ellipsis-glyphs my/fold-ellipsis-proportional)
-       (display-table-slot standard-display-table 'selective-display)))))
+    (set-display-table-slot (my/buffer-display-table) 'selective-display
+                            (my/fold-ellipsis-glyphs (my/fold-ellipsis)))))
 
-(defun my/fold-ellipsis-string ()
-  "Return the marker standing in for folded text, avoiding a mis-painted `:box'."
+(defun my/fold-ellipsis-string (&rest _)
+  "Return the marker standing in for folded text, avoiding a mis-painted `:box'.
+Also overrides `treesit-fold--format-overlay-text', whose arguments it ignores."
   (propertize (my/fold-ellipsis) 'face 'my/fold-ellipsis-face))
 
 (defun my/fold-ellipsis-mark-overlay (from to flag &rest _)
@@ -117,10 +115,6 @@ fold paints its background there.  The mask yields to `hl-line'."
       (overlay-put o 'priority (1- hl-line-overlay-priority))
       (overlay-put o 'face '(:inherit default :extend t)))))
 
-(defun my/fold-ellipsis-treesit-fold-text (&rest _)
-  "Return the marker `treesit-fold' shows in place of the text it hides."
-  (my/fold-ellipsis-string))
-
 (defun my/fold-ellipsis-set-up-overlay (ov)
   "Show the fold marker in place of the text hideshow hides under OV."
   (overlay-put ov 'display (my/fold-ellipsis-string)))
@@ -142,11 +136,11 @@ ellipsis from, and the `display' property of the fold overlays made by
         (advice-add 'outline-flag-region :after #'my/fold-ellipsis-mark-overlay)
         (advice-add 'outline-flag-region :after #'my/fold-ellipsis-clear-eol)
         (advice-add 'treesit-fold--format-overlay-text
-                    :override #'my/fold-ellipsis-treesit-fold-text)
+                    :override #'my/fold-ellipsis-string)
         ;; Set before hideshow loads: its `defcustom' leaves a value that is
         ;; already there alone, and it calls nil as no handler at all.
         (setq my/fold-ellipsis-saved-hs-set-up-overlay
-              (and (boundp 'hs-set-up-overlay) hs-set-up-overlay)
+              (bound-and-true-p hs-set-up-overlay)
               hs-set-up-overlay #'my/fold-ellipsis-set-up-overlay)
         ;; Correct any buffers that are proportional already (e.g. restored by
         ;; desktop, or visited while this mode was off).
@@ -158,7 +152,7 @@ ellipsis from, and the `display' property of the fold overlays made by
     (advice-remove 'outline-flag-region #'my/fold-ellipsis-mark-overlay)
     (advice-remove 'outline-flag-region #'my/fold-ellipsis-clear-eol)
     (advice-remove 'treesit-fold--format-overlay-text
-                   #'my/fold-ellipsis-treesit-fold-text)
+                   #'my/fold-ellipsis-string)
     (setq hs-set-up-overlay my/fold-ellipsis-saved-hs-set-up-overlay)
     (dolist (buf (buffer-list))
       (with-current-buffer buf
