@@ -102,18 +102,23 @@ Also overrides `treesit-fold--format-overlay-text', whose arguments it ignores."
                   (not (overlay-get o 'invisible)))
              (overlay-put o 'display nil))))))
 
-(defun my/fold-ellipsis-clear-eol (from to flag &rest _)
-  "Keep an `:extend' face on the newline at TO from trailing the fold marker.
-That newline ends the line of the fold that FLAG closes over FROM to TO, so
-redisplay extends its face past the marker; a fenced code block closing the
-fold paints its background there.  The mask yields to `hl-line'."
+(defun my/fold-ellipsis-clear-eol (from to &rest _)
+  "Keep `:extend' faces from trailing the markers of folds ending in FROM..TO.
+The newline after a fold ends the line of its marker, so redisplay extends
+that newline's face past the marker; a fenced code block closing the fold
+paints its background there.  Showing part of a fold splits it, so a fold
+can end at FROM without having been closed there.  The mask on the newline
+yields to `hl-line'."
   (remove-overlays from (1+ to) 'my/fold-ellipsis-eol t)
-  (when flag
-    (let ((o (make-overlay to (1+ to))))
-      (overlay-put o 'my/fold-ellipsis-eol t)
-      (overlay-put o 'evaporate t)
-      (overlay-put o 'priority (1- hl-line-overlay-priority))
-      (overlay-put o 'face '(:inherit default :extend t)))))
+  (dolist (fold (overlays-in (max (point-min) (1- from)) (1+ to)))
+    (let ((eol (overlay-end fold)))
+      (when (and (eq (overlay-get fold 'invisible) 'outline)
+                 (<= from eol to))
+        (let ((o (make-overlay eol (1+ eol))))
+          (overlay-put o 'my/fold-ellipsis-eol t)
+          (overlay-put o 'evaporate t)
+          (overlay-put o 'priority (1- hl-line-overlay-priority))
+          (overlay-put o 'face '(:inherit default :extend t)))))))
 
 (defun my/fold-ellipsis-set-up-overlay (ov)
   "Show the fold marker in place of the text hideshow hides under OV."
