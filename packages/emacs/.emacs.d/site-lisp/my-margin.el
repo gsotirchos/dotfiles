@@ -43,6 +43,11 @@ should return an integer (usually 0 or 1)."
 These are disabled while `my-margin-mode' is on, which owns the
 width.")
 
+(defvar my/margin-window-restorers
+  '(set-window-configuration window-state-put)
+  "Functions that restore windows with the margins they recorded.
+The margins are re-synced with their buffers after each of these.")
+
 (defun my/margin-diff-hl-width ()
   "Return 1 if diff-hl currently shows any indicators here, else 0."
   (if (and (bound-and-true-p diff-hl-mode)
@@ -58,22 +63,21 @@ width.")
            (flymake-diagnostics))
       1 0))
 
-(defun my/margin-apply (buffer)
-  "Give the windows showing BUFFER its `left-margin-width'."
-  (when (buffer-live-p buffer)
-    (dolist (win (get-buffer-window-list buffer nil t))
-      ;; Preserve the right margin -- it is not ours to manage.
-      (set-window-margins win (buffer-local-value 'left-margin-width buffer)
-                          (cdr (window-margins win))))))
+(defun my/margin-apply (win)
+  "Give WIN its buffer's `left-margin-width', keeping its right margin."
+  (set-window-margins win (buffer-local-value 'left-margin-width (window-buffer win))
+                      (cdr (window-margins win))))
+
+(defun my/margin-apply-all (&rest _)
+  "Give every window its buffer's `left-margin-width'."
+  (walk-windows #'my/margin-apply 'nomini t))
 
 (defun my/margin-update (&rest _)
-  "Recompute and apply the left margin width for the current buffer.
-The windows are resized from a timer, after any `save-window-excursion'
-around the caller (`save-some-buffers' has one) restores the old margins."
+  "Recompute and apply the left margin width for the current buffer."
   (let ((width (apply #'+ (mapcar #'funcall my/margin-contributors))))
     (unless (eql left-margin-width width)
       (setq left-margin-width width)
-      (run-at-time 0 nil #'my/margin-apply (current-buffer)))))
+      (mapc #'my/margin-apply (get-buffer-window-list nil nil t)))))
 
 ;;;###autoload
 (define-minor-mode my-margin-mode
@@ -89,14 +93,20 @@ the `my/margin-contributors' report, recomputed after each of the
           (advice-add fn :after #'my/margin-update))
         (dolist (fn my/margin-foreign-width-managers)
           (advice-add fn :override #'ignore))
-        ;; Correct any buffers that already exist (e.g. restored by desktop)
+        (dolist (fn my/margin-window-restorers)
+          (advice-add fn :after #'my/margin-apply-all))
+        ;; Recompute the widths of existing buffers (e.g. restored by
+        ;; desktop), then sync every window, stale margins included
         (dolist (buf (buffer-list))
           (with-current-buffer buf
-            (my/margin-update))))
+            (my/margin-update)))
+        (my/margin-apply-all))
     (dolist (fn my/margin-triggers)
       (advice-remove fn #'my/margin-update))
     (dolist (fn my/margin-foreign-width-managers)
-      (advice-remove fn #'ignore))))
+      (advice-remove fn #'ignore))
+    (dolist (fn my/margin-window-restorers)
+      (advice-remove fn #'my/margin-apply-all))))
 
 (provide 'my-margin)
 ;;; my-margin.el ends here
