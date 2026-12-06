@@ -1655,7 +1655,6 @@ the line following an item onto it."
   (markdown-ts-appear-image-icon "▧")
   (markdown-ts-appear-link-icon "↗")
   (markdown-ts-appear-code-fence-style 'raw)
-  (markdown-ts-appear-block-quote-marker "┃")
   (markdown-ts-appear-mathjax-macros my/mathjax-preamble)
   :custom-face
   (markdown-ts-appear-block-quote-marker ((t :inherit (fixed-pitch font-lock-comment-face))))
