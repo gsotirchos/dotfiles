@@ -1,6 +1,7 @@
 - Clean code: KISS, DRY, SRP, least surprise, descriptive names, SLAP. Comments only for what syntax can't say (source/standard URLs, issue refs, TODO limitations); refactor unclear code instead of commenting it. Config-file comments: what the param does, effect of changing it, units.
 - Reuse the underlying tool's parameter names (e.g. `line_spacing`), no new aliases/anchors unless one value is reused in several places.
 - Prose (docs, comments, commits, MRs): concrete subject first, state the fact directly; no generalization-then-reveal.
+  - Cite sources in plain numbered footnotes (`[^1]`, `[^2]`), not inline section numbers.
 - ASCII only in code and text files: spell symbols out in code, comments and docstrings (`alpha`, `sigma^2`, `inv(J^T J)`, `->`, `180 degrees`); in markup that renders math, use LaTeX math (Markdown `$\alpha$`, `$q_{\mathrm{new}}$`; RST `:math:`).
 - Smallest mechanism that works; no unrequested guards/scaffolding. Before writing any helper (tests included), look for it in the repo, its dependencies and the platform's standard tools, and say in the reply what you reuse or why none fits.
   - "Why none fits" is a measured gap on the task's data that the user would act on, not a difference in method or a reason carried over from an earlier note. Without one, use the existing tool, list the difference as a possible follow-up, and let the user decide.
