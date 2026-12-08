@@ -2,7 +2,8 @@
 # PreToolUse (Bash) and Stop hook: blocks calls of the utilities the user's
 # interactive shell aliases (packages/bash/.bash_aliases: grep is rg -p, find
 # is fd, rm is trash, cp/mv/ln prompt) unless `env` or `command` precedes
-# them, in a Bash command or in a shell code block of the final reply.
+# them, and `env` before any other command, in a Bash command or in a shell
+# code block of the final reply.
 utils='grep|find|rm|cp|mv|ln|ls|mkdir'
 position='(^|[|;&({`]|\$\(|\b(then|do|else|xargs|sudo|time|exec)[[:space:]])'
 prompt='([$][[:space:]]+)?'
@@ -47,6 +48,15 @@ if matches="$(grep -E -- "$pattern" <<< "$text")"; then
         "(grep is rg -p, find is fd, rm is trash, cp/mv/ln prompt):" >&2
     echo "$matches" >&2
     echo "$fix" >&2
+    exit 2
+fi
+
+prefixed="${position}[[:space:]]*${prompt}env[[:space:]]+[^-[:space:]=][^[:space:]=]*([[:space:]]|$)"
+if matches="$(grep -oE -- "$prefixed" <<< "$text" | grep -vE -- "env[[:space:]]+(${utils})([[:space:]]|$)")"; then
+    echo "These put env before a command the user's shell does not alias" \
+        "(only ${utils//|/, } are):" >&2
+    echo "$matches" >&2
+    echo 'Drop that env.' >&2
     exit 2
 fi
 exit 0

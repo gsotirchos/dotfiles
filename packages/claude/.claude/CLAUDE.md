@@ -19,7 +19,7 @@
 - Before committing to a repo with CI, run the changed package's CI targets in CI's environment (version, build flags; a container if local differs), not only the local toolchain.
 - Python packages: pipx/conda/venv only, never system-wide.
 - C/C++: include the project's own headers (generated ones too) with quotes, "pkg/x.hpp"; angle brackets only for external/system headers.
-- Shell utils are aliased (`grep`=`rg -p`, `find`=`fd`, `rm`=`trash`, `cp`/`mv`/`ln` prompt, `ls`/`mkdir` add flags): prefix them with `env` in my tool calls and in every command or script I hand over to run.
+- `grep` (`rg -p`), `find` (`fd`), `rm` (`trash`), `cp`/`mv`/`ln` (prompt) and `ls`/`mkdir` (add flags) are aliased: prefix exactly these with `env` in my tool calls and in every command or script I hand over to run; every other command (`git`, `gh`, `go`, `make`, ...) runs bare.
 - Heavy builds/tests (go test ./..., make test, compilers): cap at half the cores (8 of 16), e.g. `GOMAXPROCS=8 GOFLAGS=-p=8 nice -n 10 …`, `make -j8`.
 - Test only what a change can reach: the changed packages and their importers (`go list` reverse deps), plus a sibling a changed output feeds; leave the full suite to CI and say so, even when a repo's done-definition asks for it locally.
 - Never `pkill -f`/`pgrep -f` a literal inside `bash -c`/`docker exec … bash -c` (self-match); track PIDs or use `timeout`; never kill by name in shared containers.
