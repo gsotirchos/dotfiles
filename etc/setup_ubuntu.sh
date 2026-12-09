@@ -49,7 +49,6 @@ sudo apt install -y \
     gdb \
     vcstool \
     git-lfs \
-    pre-commit \
     doxygen \
     cppcheck \
     htop \
@@ -203,6 +202,7 @@ else
     sudo apt install -y universal-ctags
 fi
 pipx install vim-vint
+pipx install pre-commit
 
 # --- python linters / tools -----------------------------------------
 if prompt_yn "Install Python linters and tools (uv, pylint, lsp, proselint, vint…)?"; then
