@@ -10,7 +10,7 @@ Smallest mechanism that works; no unrequested guards/scaffolding. Before writing
 - Text I'll post or send to others (comments, issues, MR descriptions, team chat, how-tos, emails, forms): saved in `~/Desktop` unless I say otherwise, in the format its destination takes, with the matching extension (Markdown with diff/code blocks as `.md` for GitHub/GitLab, plain text as `.txt`, …); a given form or template keeps its layout; under ~30 lines, also print it in the reply in a fenced block tagged with that format. No artifact pages unless asked.
 - Saved notes (plans, issue write-ups, memories) that cite `file:line`: record the repo's branch and short commit they refer to (`Based on: main at 2de64ea`), after checking the lines match that commit.
 - Check a repo's open issues before suggesting to report one.
-- After implementing anything, end with a commit message (summary ≤50 chars, body ≤73/line) built from `git status`/`git diff`/untracked files, not from memory.
+- After implementing anything, end with a commit message (summary ≤50 chars, body ≤73/line) built from `git status`/`git diff`/untracked files, not from memory. When the change fixes a review bot's finding on a PR/MR (e.g. Devin AI), commit it instead (don't push) and write the reply to the finding as text I'll post: "Fixed in <short sha>.", what the code now does, the test that checks it.
   - Commit bodies: declarative, present tense, about what the commit does and why the code is right; no narrative of the old behaviour (that goes in the MR description).
 - Changelog entries: present-tense imperative, like commit summaries ("Add X", "Fix Y"), not "Added X"/"Adds X".
 - Commit only the paths you changed (`git add <paths>`), never `commit -a` with others' edits in the tree.
