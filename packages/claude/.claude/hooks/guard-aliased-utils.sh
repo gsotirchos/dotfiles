@@ -9,16 +9,18 @@ position='(^|[|;&({`]|\$\(|\b(then|do|else|xargs|sudo|time|exec)[[:space:]])'
 prompt='([$][[:space:]]+)?'
 pattern="${position}[[:space:]]*${prompt}(${utils})"'([[:space:]]|$)'
 
-# The text of the replies since the user's last prompt, from the transcript.
+# The text of the replies since the user's last prompt, read from the
+# transcript's end so the cost does not grow with the session.
 reply_text() {
-    jq -rs '
-        reduce .[] as $e ([];
-            if $e.type == "user" and ($e.message.content | type) == "string"
-            then []
-            elif $e.type == "assistant"
-            then . + [$e.message.content[]? | select(.type == "text") | .text]
-            else . end)
-        | join("\n")' "$1"
+    tac "$1" | jq -rn '
+        [label $out | inputs
+            | if .type == "user" and (.message.content | type) == "string"
+            then break $out
+            elif .type == "assistant"
+            then [.message.content[]? | select(.type == "text") | .text]
+                | select(length > 0) | join("\n")
+            else empty end]
+        | reverse | join("\n")'
 }
 
 # The lines inside ```bash, ```sh, ```shell, ```zsh and ```console fences.
@@ -45,7 +47,7 @@ esac
 
 if matches="$(grep -E -- "$pattern" <<< "$text")"; then
     echo "These lines call a utility the user's shell aliases" \
-        "(grep is rg -p, find is fd, rm is trash, cp/mv/ln prompt):" >&2
+        "(${utils//|/, }):" >&2
     echo "$matches" >&2
     echo "$fix" >&2
     exit 2

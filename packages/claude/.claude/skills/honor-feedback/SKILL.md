@@ -64,9 +64,9 @@ The user fills in and submits the form; never tap through it for them.
 ## After submitting
 
 Ending a feedback session can leave logcat silenced. Always run
-`env adb shell getprop persist.log.tag`, and remind the user to do so too
+`adb shell getprop persist.log.tag`, and remind the user to do so too
 if they submit later. `M` or empty is fine; for `S` or `E`, restore
-logging with `env adb shell 'setprop persist.log.tag ""'`. A "Logs enabled" notification
+logging with `adb shell 'setprop persist.log.tag ""'`. A "Logs enabled" notification
 that is still showing means a capture is still running; the user ends it
 with that notification's Exit button.
 

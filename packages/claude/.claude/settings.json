@@ -85,7 +85,7 @@
   "workflowKeywordTriggerEnabled": false,
   "statusLine": {
     "type": "command",
-    "command": "dir=$(jq -r '.workspace.current_dir'); branch=$(git -C \"$dir\" --no-optional-locks branch --show-current 2>/dev/null); printf '\\033[1;36m%s\\033[0m' \"$(echo \"$dir\" | sed \"s|^$HOME|~|\")\"; [ -n \"$branch\" ] && printf ' \\033[1;35m%s\\033[0m' \"$branch\"; echo"
+    "command": "dir=$(jq -r '.workspace.current_dir'); branch=$(git -C \"$dir\" --no-optional-locks branch --show-current 2>/dev/null); case $dir in \"$HOME\"*) dir=\"~${dir#\"$HOME\"}\" ;; esac; printf '\\033[1;36m%s\\033[0m' \"$dir\"; [ -n \"$branch\" ] && printf ' \\033[1;35m%s\\033[0m' \"$branch\"; echo"
   },
   "enabledPlugins": {
     "clangd-lsp@claude-plugins-official": true,
