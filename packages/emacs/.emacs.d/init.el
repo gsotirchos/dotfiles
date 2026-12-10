@@ -192,6 +192,14 @@ Callers edit their own entries of it in place, so modes sharing it compose."
   (fill-column most-positive-fixnum)
   (column-number-mode t)
   (use-dialog-box nil)
+  ;; Title of every frame: the server's name when it runs under one other than
+  ;; the default "server" (e.g. `emacs --daemon=work'), otherwise "Emacs".
+  (frame-title-format '(:eval (if (and (bound-and-true-p server-process)
+                                       (not (equal server-name "server")))
+                                  server-name
+                                "Emacs")))
+  ;; t: iconified frames use `frame-title-format' too.
+  (icon-title-format t)
   (auto-save-default nil)
   (auto-save-visited-interval 1)
   ;; Apheleia skips saves in Insert state (`apheleia-skip-functions').
