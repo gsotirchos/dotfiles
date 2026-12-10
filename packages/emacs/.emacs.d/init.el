@@ -593,9 +593,26 @@ the window."
     "Make and focus a macOS frame, even if a daemon has none left."
     (interactive)
     (select-frame-set-input-focus (make-frame '((window-system . ns)))))
+  (defun patch/clear-images-on-scale-change (window)
+    "Clear the image cache once WINDOW's frame changes scale factor.
+WINDOW t stands for the selected frame's windows.  The image cache
+matches images by spec, not by the `frame-scale-factor' they were
+rasterized at (`search_image_cache' in src/image.c), and pgtk does
+not clear it on a scale change (`update_watched_scale_factor' in
+src/pgtkfns.c).  A frame moved from a 1x to a 2x monitor so keeps
+drawing its cached images at 1x, upscaled and blurry."
+    (let* ((frame (if (windowp window) (window-frame window) (selected-frame)))
+           (scale (frame-scale-factor frame))
+           (last-scale (frame-parameter frame 'patch/scale-factor)))
+      (unless (eql scale last-scale)
+        (set-frame-parameter frame 'patch/scale-factor scale)
+        (when last-scale
+          (clear-image-cache frame)))))
   :bind ("<ns-new-frame>" . patch/make-ns-frame)
   :init
   (add-hook 'delete-frame-functions #'patch/make-surviving-frame-key)
+  (when (featurep 'pgtk)
+    (add-hook 'pre-redisplay-functions #'patch/clear-images-on-scale-change))
   (when (featurep 'ns)
     (ns-setup-special-keys)
     (add-hook 'tty-setup-hook #'ns-setup-special-keys)))
