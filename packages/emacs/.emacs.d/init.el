@@ -2513,7 +2513,8 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
 
 (use-package sysml-mode
   :ensure nil
-  :if (eq system-type 'gnu/linux)
+  :if (package-installed-p 'opensysml)
+  :defines sysml-indent-offset
   :preface
   (defun my/sysml-base-mode-hook ()
     (my/set-local-indent-width sysml-indent-offset))
@@ -2521,15 +2522,16 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
 
 (use-package sysml-eglot
   :ensure nil
-  :if (eq system-type 'gnu/linux)
+  :if (package-installed-p 'opensysml)
   :after eglot
   :demand t)
 
 (use-package sysml-diagram
   :ensure nil
-  :if (eq system-type 'gnu/linux)
+  :if (package-installed-p 'opensysml)
   :after sysml-mode
   :bind (:map sysml-base-mode-map ("C-c C-v" . sysml-diagram-show))
+  :defines (sysml-base-mode-map visual-wrap-extra-indent)
   :preface
   (defun my/sysml-diagram-mode-hook ()
     (setq-local outline-indent-default-offset 2)
