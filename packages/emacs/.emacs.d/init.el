@@ -193,7 +193,10 @@ Callers edit their own entries of it in place, so modes sharing it compose."
   (column-number-mode t)
   (use-dialog-box nil)
   (frame-title-format
-   '((:eval (file-name-nondirectory (directory-file-name default-directory))) "/"))
+   '(:eval (if-let* ((non-essential t)
+                     (project (project-current)))
+               (concat (project-name project) "/")
+             "%b")))
   ;; t: iconified frames use `frame-title-format' too.
   (icon-title-format t)
   (auto-save-default nil)
@@ -363,12 +366,11 @@ instead of the client's cwd, and only without the `@' that marks a path."
       (setq default-directory dir)
       (setq-local cape-file-prefix (cons "@" (ensure-list cape-file-prefix)))))
   :hook (server-switch . my/claude-prompt-setup)
-  ;; A GUI Emacs, e.g. one opened from the Dock, serves `emacsclient' too: as
-  ;; "Emacs" when started in ~, otherwise under its directory's name.
+  ;; A GUI Emacs, e.g. one opened from the Dock, serves `emacsclient' too:
+  ;; under the default name when started in ~, otherwise under its directory's.
   :init (when initial-window-system
-          (setq server-name (unless (file-equal-p default-directory "~")
-                              (file-name-nondirectory
-                               (directory-file-name default-directory))))
+          (unless (file-equal-p default-directory "~")
+            (setq server-name (file-name-nondirectory (directory-file-name default-directory))))
           (server-start))
   ;; When to stop the daemon.  `empty' exits within seconds of the last frame
   ;; closing, unless unsaved files or processes needing confirmation remain;
