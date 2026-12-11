@@ -1329,9 +1329,11 @@ The upstream path-based name exceeds NAME_MAX for deeply nested files."
       (add-highlighting type shape &optional ovl)
     "Call ADD-HIGHLIGHTING with an overlay one character into the line.
 At the start of a wrapped line, the overlay's `before-string' makes
-`vertical-motion' miss the line's continuation rows.  TYPE, SHAPE and
-OVL are as for `diff-hl-add-highlighting'."
-    (if (or ovl (eolp))
+`vertical-motion' miss the line's continuation rows.  The overlay stays
+at the line start when a `display' property there, such as rendered
+math, would hide a string one character in.  TYPE, SHAPE and OVL are as
+for `diff-hl-add-highlighting'."
+    (if (or ovl (eolp) (get-char-property (point) 'display))
         (funcall add-highlighting type shape ovl)
       (let ((pos (1+ (point))))
         (funcall add-highlighting type shape
