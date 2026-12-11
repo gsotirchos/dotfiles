@@ -192,12 +192,8 @@ Callers edit their own entries of it in place, so modes sharing it compose."
   (fill-column most-positive-fixnum)
   (column-number-mode t)
   (use-dialog-box nil)
-  ;; Title of every frame: the server's name when it runs under one other than
-  ;; the default "server" (e.g. `emacs --daemon=work'), otherwise "Emacs".
-  (frame-title-format '(:eval (if (and (bound-and-true-p server-process)
-                                       (not (equal server-name "server")))
-                                  server-name
-                                "Emacs")))
+  (frame-title-format
+   '((:eval (file-name-nondirectory (directory-file-name default-directory))) "/"))
   ;; t: iconified frames use `frame-title-format' too.
   (icon-title-format t)
   (auto-save-default nil)
@@ -354,7 +350,7 @@ Callers edit their own entries of it in place, so modes sharing it compose."
   ;; Named daemons are excluded: `lint-elisp' and `emacs-query' need theirs to
   ;; keep running without frames.
   :if (not (stringp (daemonp)))
-  :defines (server-buffer-clients cape-file-prefix)
+  :defines (server-name server-buffer-clients cape-file-prefix)
   :preface
   (defun my/claude-prompt-setup ()
     "Complete file names in a Claude Code prompt as Claude Code does.
@@ -367,8 +363,13 @@ instead of the client's cwd, and only without the `@' that marks a path."
       (setq default-directory dir)
       (setq-local cape-file-prefix (cons "@" (ensure-list cape-file-prefix)))))
   :hook (server-switch . my/claude-prompt-setup)
-  ;; A GUI Emacs, e.g. one opened from the Dock, serves `emacsclient' too.
-  :init (when initial-window-system (server-start))
+  ;; A GUI Emacs, e.g. one opened from the Dock, serves `emacsclient' too: as
+  ;; "Emacs" when started in ~, otherwise under its directory's name.
+  :init (when initial-window-system
+          (setq server-name (unless (file-equal-p default-directory "~")
+                              (file-name-nondirectory
+                               (directory-file-name default-directory))))
+          (server-start))
   ;; When to stop the daemon.  `empty' exits within seconds of the last frame
   ;; closing, unless unsaved files or processes needing confirmation remain;
   ;; nil keeps it running until killed.
