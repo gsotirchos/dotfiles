@@ -32,3 +32,5 @@ vint <path-to-file>  # OR: lint-vim <path-to-file>
 ### Emacs Lisp
 
 Use `lint-elisp`; see `packages/claude/.claude/rules/elisp.md` (loaded when working on `.el` files).
+Keep code lines within 100 columns and don't break a form that fits; docstrings stay within 80
+(`byte-compile-docstring-max-column`).
