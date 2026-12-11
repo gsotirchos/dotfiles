@@ -76,6 +76,11 @@ if [[ "${os}" == "macos" ]]; then
     echo -e "${bright_style}- Importing macOS defaults${normal_style}"
     bash "${dotfiles}/bin/macos/defaults-import"
     killall Finder
+
+    if command -v mmdc &> /dev/null; then
+        echo -e "${bright_style}- Installing the headless Chrome for mmdc${normal_style}"
+        bash "${dotfiles}/bin/macos/mmdc-install-chrome"
+    fi
 fi
 
 # steps that need sudo come last, so the prompt comes after everything else

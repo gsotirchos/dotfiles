@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Homebrew's mermaid-cli ships without the chrome-headless-shell its bundled
+# Puppeteer pins, and an upgrade can pin a newer one, after which `mmdc' fails
+# with "Could not find chrome-headless-shell".  Run this after each
+# `brew upgrade mermaid-cli': it installs the pinned build into
+# ~/.cache/puppeteer and removes the builds older releases pinned.
+
+prefix="$(brew --prefix mermaid-cli)"
+puppeteer="${prefix}/libexec/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/.bin/puppeteer"
+if [[ ! -x "${puppeteer}" ]]; then
+    echo "Error: mermaid-cli is not installed (brew install mermaid-cli)" >&2
+    exit 1
+fi
+
+installed="$("${puppeteer}" browsers install chrome-headless-shell --format '{{platform}}-{{buildId}}')"
+echo "Installed chrome-headless-shell ${installed#*-}"
+
+for build in "${HOME}/.cache/puppeteer/chrome-headless-shell"/*; do
+    if [[ "$(basename "${build}")" != "${installed}" ]]; then
+        rm -r "${build}"
+        echo "Removed $(basename "${build}")"
+    fi
+done
