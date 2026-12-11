@@ -1339,10 +1339,36 @@ for `diff-hl-add-highlighting'."
         (funcall add-highlighting type shape
                  (or (seq-find (lambda (o)
                                  (and (overlay-get o 'diff-hl)
-                                      (= (overlay-end o) pos)))
+                                      (= (overlay-start o) pos)))
                                (overlays-in pos pos))
                      (make-overlay pos pos))))))
+  (defun my/diff-hl-highlight-wrapped-rows (ovl)
+    "Extend the margin highlight of OVL to its line's continuation rows.
+An overlay over the line prepends the highlight, with its symbol
+blanked, to the line's own `wrap-prefix'.  Return OVL."
+    (pcase (get-text-property 0 'display (or (overlay-get ovl 'before-string) ""))
+      (`((margin ,side) ,sign)
+       (save-excursion
+         (goto-char (overlay-start ovl))
+         (let* ((bol (line-beginning-position))
+                (eol (line-end-position))
+                (wrap (or (overlay-get ovl 'my/diff-hl-wrap) (make-overlay bol eol)))
+                (blank (copy-sequence sign))
+                (prefix (progn (jit-lock-fontify-now bol eol)
+                               (get-text-property bol 'wrap-prefix))))
+           (dotimes (i (length blank))
+             (aset blank i ?\s))
+           (overlay-put wrap 'diff-hl t)
+           (overlay-put wrap 'wrap-prefix
+                        (concat (propertize " " 'display `((margin ,side) ,blank))
+                                (if (or (null prefix) (stringp prefix))
+                                    prefix
+                                  (propertize " " 'display prefix))))
+           (overlay-put ovl 'my/diff-hl-wrap wrap)))))
+    ovl)
   :config
+  (advice-add 'diff-hl-add-highlighting :filter-return
+              #'my/diff-hl-highlight-wrapped-rows)
   (advice-add 'diff-hl-add-highlighting :around
               #'patch/diff-hl-add-highlighting-after-bol)
   (advice-add 'diff-hl-make-temp-file-name :override
