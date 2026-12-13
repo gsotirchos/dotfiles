@@ -31,7 +31,7 @@
 (defvar org-latex-preview-preamble)
 
 (defconst my/org-latex-preview--preamble-marker
-  "% fragment rewriting: natural-width displays v4"
+  "% fragment rewriting: natural-width displays v5"
   "Preamble comment standing in for the fragment rewriting done here.
 `org-latex-preview--hash' covers the preamble and the raw fragment, so
 bumping the version is what expires previews cached before a change to
@@ -40,23 +40,24 @@ that keeps `my/org-latex-preview-setup' from extending the preamble twice.")
 
 (defconst my/org-latex-preview-natural-width-environments
   '("align" "alignat" "flalign" "xalignat" "xxalignat")
-  "Environments that hug their ink once \\hsize is zeroed.
+  "Environments whose starred form hugs its ink once \\hsize is zeroed.
 These abandon centring and left-align their box when it does not fit
 `\\displaywidth', which zeroing \\hsize guarantees.  Every other display
 stays centred in a box that wide, and so would collapse onto its own
-centre rather than hug anything.")
+centre rather than hug anything.  So does a numbered form, which has no
+room left for its equation numbers.")
 
 (defun my/org-latex-preview-display-fragment-p (string)
   "Return non-nil when STRING opens a display fragment rather than an inline one."
   (string-match-p "\\`[ \t\n]*\\(?:\\\\\\[\\|\\\\begin{\\|\\$\\$\\)" string))
 
 (defun my/org-latex-preview-natural-width-environment-p (string)
-  "Return non-nil when STRING opens a natural-width environment.
+  "Return non-nil when STRING opens a starred natural-width environment.
 See `my/org-latex-preview-natural-width-environments'."
   (string-match-p
    (concat "\\`[ \t\n]*\\\\begin{"
            (regexp-opt my/org-latex-preview-natural-width-environments)
-           "\\*?}")
+           "\\*}")
    string))
 
 (defun my/org-latex-preview-display-math-as-inline (string)
@@ -93,7 +94,7 @@ repacks that line into a box holding just its contents.
 That is all a self-boxing fragment needs, a tikzpicture included, but not
 maths, which TeX centres in a box of width \\hsize.  \\[...\\] and $$...$$
 escape that box as inline \\displaystyle maths, which typesets the same.
-The environments in `my/org-latex-preview-natural-width-environments'
+The starred environments in `my/org-latex-preview-natural-width-environments'
 escape it with \\hsize zeroed; the rest keep the width they centre in."
   (pcase-let ((`(,processing-type ,value ,appearance-options) args))
     (list processing-type
