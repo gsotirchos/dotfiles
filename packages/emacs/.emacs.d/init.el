@@ -2547,6 +2547,7 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
   :defines sysml-indent-offset
   :preface
   (defun my/sysml-base-mode-hook ()
+    (setq-local fill-column 97)
     (my/set-local-indent-width sysml-indent-offset))
   (add-hook 'sysml-base-mode-hook #'my/sysml-base-mode-hook))
 

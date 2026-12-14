@@ -207,7 +207,7 @@ if ! command -v "open" &> /dev/null; then
 fi
 
 if command -v "rg" &> /dev/null; then
-    alias grep='rg -p -g "!.git" -g "!.venv" -g "!.conda" -g "!.pixi" -g "!pack"'
+    alias grep='rg -p -uu -g "!.git" -g "!.venv" -g "!.conda" -g "!.pixi" -g "!pack"'
 else
     alias grep='env grep --color -I -H -E -n -r --exclude-dir={.git,.venv,.conda,.pixi,pack}'
 fi
