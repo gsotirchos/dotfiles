@@ -205,10 +205,10 @@ pipx install vim-vint
 pipx install pre-commit
 
 # --- python linters / tools -----------------------------------------
-if prompt_yn "Install Python linters and tools (uv, pylint, lsp, proselint, vint…)?"; then
+if prompt_yn "Install Python linters and tools (pylint, lsp, proselint, vint…)?"; then
     header "Installing Python linters and tools"
-    # No ruff: bin/ruff runs it through uvx at the version a repo pins
-    for pkg in pyright pylint uv proselint mypy cmakelang; do
+    # No ruff: bin/ruff runs it through pipx at the version a repo pins
+    for pkg in pyright pylint proselint mypy cmakelang; do
         pipx install "${pkg}"
     done
     pipx inject cmakelang pyyaml

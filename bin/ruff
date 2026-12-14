@@ -16,4 +16,4 @@ pinned_version() {
 }
 
 version="$(pinned_version)"
-exec uvx --quiet "ruff${version:+@${version}}" "$@"
+exec pipx run --quiet --spec "ruff${version:+==${version}}" ruff "$@"
