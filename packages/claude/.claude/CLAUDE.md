@@ -2,6 +2,7 @@
 - Reuse the underlying tool's parameter names (e.g. `line_spacing`), no new aliases/anchors unless one value is reused in several places.
 - Prose (docs, comments, commits, MRs): concrete subject first, state the fact directly; no generalization-then-reveal.
   - Cite sources in plain numbered footnotes (`[^1]`, `[^2]`), not inline section numbers.
+  - Bulk renames in prose: exclude labels that cite an external source (a book's table, a standard's clause), which share the pattern but not the meaning.
 - ASCII only in code and text files: spell symbols out in code, comments and docstrings (`alpha`, `sigma^2`, `inv(J^T J)`, `->`, `180 degrees`); in markup that renders math, use LaTeX math (Markdown `$\alpha$`, `$q_{\mathrm{new}}$`; RST `:math:`).
 Smallest mechanism that works; no unrequested guards/scaffolding. Before writing any helper (tests included), look for it in the repo, its dependencies and the platform's standard tools, and report to me (only) what you reuse or why none fits. Text for others (notes, MRs, commits) describes the result, not how the work was done.
   - "Why none fits" is a measured gap on the task's data that the user would act on, not a difference in method or a reason carried over from an earlier note. Without one, use the existing tool, list the difference as a possible follow-up, and let the user decide.
