@@ -1,6 +1,7 @@
 ---
 name: branch-stack-rewrite
-description: Fold fixes/renames into the originating commits of a stacked branch series, add review follow-ups to the right branch of a stack, or measure branch size.
+description: >-
+  Rewrite a stacked branch series safely: fold fixes and renames into the commits they belong to, add review follow-ups to the right branch, and measure a branch's size against the ~400-LOC limit. Use when the user asks to fold, fixup, squash or rename across a stack, to address review comments on a stacked branch, or how big a branch is.
 ---
 
 - Measure size: `git diff --numstat <base> <branch> -- . ':!*/LICENSE' ':!<new-pkg>/CMakeLists.txt' ':!<new-pkg>/README.md'`.

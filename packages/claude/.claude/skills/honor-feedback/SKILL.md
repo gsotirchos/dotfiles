@@ -1,11 +1,7 @@
 ---
 name: honor-feedback
 description: >-
-  Prepare a bug report for Honor's feedback form (My HONOR / Service ->
-  Feedback on the user's Honor phone, MagicOS): gather evidence over adb,
-  pick the issue types, faulty apps, frequency and logging choice, and write
-  the description of at most 500 characters. Use when the user wants to
-  report a phone, MagicOS or preinstalled-app problem to Honor.
+  Prepare a bug report for Honor's feedback form (My HONOR / Service / Feedback on the user's Honor phone, MagicOS): gather evidence over adb, pick the issue types, faulty apps, frequency and logging choice, and write the description of at most 500 characters. Use when the user wants to report a phone, MagicOS or preinstalled-app problem to Honor.
 argument-hint: "[the problem, or where it is written down]"
 ---
 

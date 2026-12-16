@@ -1,16 +1,14 @@
 ---
 name: merge-request-comments
 description: >-
-  Write the merge request review comments agreed in the conversation into a
-  Markdown file, each with its file and lines, an inquisitive comment body and
-  GitLab code suggestions, ready to paste into the MR. Use after a code review
-  whose findings were discussed and settled, when the user asks for the MR
-  comments.
-argument-hint: "[MR URL | <project-path>!<iid> | <repo-path> <branch>]"
+  Write the merge request review comments agreed in the conversation into a Markdown file, each with its file and lines, an inquisitive comment body and GitLab code suggestions, ready to paste into the MR. Use after a code review whose findings were discussed and settled, when the user asks for the MR comments.
+argument-hint: "[MR_URL | PROJECT_PATH!IID | REPO_PATH BRANCH]"
 allowed-tools: Bash(glab mr *), Bash(glab api *), Bash(git *), Read, Grep, Glob, Write
 ---
 
 Arguments: $ARGUMENTS
+
+Never post the comments, push or open threads; the user posts them.
 
 ## Gather
 
@@ -92,8 +90,7 @@ Arguments: $ARGUMENTS
 - Points without a concrete edit, such as structural cleanups, get no
   suggestion. Mark a non-blocking one as a cleanup suggestion.
 
-Save it as `~/Desktop/review_<source-branch-slug>.md`. Never post the
-comments, push or open threads.
+Save it as `~/Desktop/review_<source-branch-slug>.md`.
 
 ## Report
 

@@ -1,15 +1,14 @@
 ---
 name: merge-request-description
 description: >-
-  Write a merge request (or pull request) description as a Markdown file for
-  merging a source branch into a target branch of a git repo, following the
-  repo's MR/PR template or a given one. Use when the user asks for an MR/PR
-  message, description or body for a branch.
-argument-hint: <repo-path> <source-branch> <target-branch> [template-path]
+  Write a merge request (or pull request) description as a Markdown file for merging a source branch into a target branch of a git repo, following the repo's MR/PR template or a given one. Use when the user asks for an MR/PR message, description or body for a branch.
+argument-hint: "REPO_PATH SOURCE_BRANCH TARGET_BRANCH [TEMPLATE_PATH]"
 allowed-tools: Bash(git *), Read, Grep, Glob, Write
 ---
 
 Arguments: $ARGUMENTS
+
+Never commit, push or open the MR; the user does.
 
 ## Gather
 
@@ -51,7 +50,6 @@ Arguments: $ARGUMENTS
 - Fenced code blocks for code and commands; GitLab/GitHub references
   (`group/repo#123`, `!45`) for anything that already exists.
 
-Save it as `~/Desktop/mr_<source-branch-slug>.md`. Never commit, push or open
-the MR. Report the path, plus anything in the description that does not match
-the commits (for example a commit message describing changes made in another
-repo).
+Save it as `~/Desktop/mr_<source-branch-slug>.md`. Report the path, plus
+anything in the description that does not match the commits (for example a
+commit message describing changes made in another repo).

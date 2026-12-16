@@ -1,11 +1,7 @@
 ---
 name: upstream-contribution
 description: >-
-  Turn a local workaround or a bug the user hit into a contribution to someone
-  else's project: decide between commenting on an existing thread, an
-  issue/report, a PR/patch or waiting, prepare it, and draft the text in the
-  user's voice for them to send. Use when the user wants to upstream, report
-  or send a fix for something.
+  Turn a local workaround or a bug the user hit into a contribution to someone else's project: decide between commenting on an existing thread, an issue/report, a PR/patch or waiting, prepare it, and draft the text in the user's voice for them to send. Use when the user wants to upstream, report or send a fix for something.
 argument-hint: "[the subject, or where it is written down]"
 allowed-tools: Bash(git *), Bash(gh api *), Bash(gh search *), Bash(gh issue view *), Bash(gh pr view *), Read, Grep, Glob, Edit, Write
 ---
