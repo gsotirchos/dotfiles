@@ -1,5 +1,5 @@
 ---
-name: plan-checkpoint-implementation
+name: implement-step-by-step
 description: >-
   Implement an agreed plan (a progress file or a plan made in the session) step by step, asking the user as soon as any ambiguity arises instead of deciding and reporting at the end. Use only when the user asks to be consulted along the way while implementing a plan (e.g. "check with me whenever something is ambiguous"); a plan and a go-ahead alone are not enough.
 ---
