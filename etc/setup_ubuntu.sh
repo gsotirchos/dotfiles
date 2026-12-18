@@ -197,6 +197,7 @@ if command -v snap &> /dev/null; then
     sudo snap install shfmt
     sudo snap install universal-ctags --classic
     sudo snap install bash-language-server --classic
+    sudo snap install yaml-language-server
 else
     echo "  snap not found — falling back for universal-ctags."
     sudo apt install -y universal-ctags

@@ -2085,7 +2085,8 @@ kill Aspell first so that it cannot save the word back."
   :after my-keybindings
   :ensure nil
   :no-require t
-  :hook ((python-base-mode sh-base-mode c-ts-base-mode LaTeX-mode nxml-mode sysml-base-mode)
+  :hook ((python-base-mode sh-base-mode c-ts-base-mode LaTeX-mode nxml-mode sysml-base-mode
+          yaml-ts-mode)
          . my/eglot-ensure-file-buffer)
   :bind (:map my/personal-map ("er" . eglot-rename))
   :custom
