@@ -23,7 +23,7 @@ Smallest mechanism that works; no unrequested guards/scaffolding. Before writing
 - Python packages: pipx/conda/venv only, never system-wide.
 - C/C++: include the project's own headers (generated ones too) with quotes, "pkg/x.hpp"; angle brackets only for external/system headers.
 - `grep` (`rg -p`), `find` (`fd`), `rm` (`trash`), `cp`/`mv`/`ln` (prompt) and `ls`/`mkdir` (add flags) are aliased: prefix exactly these with `env` in my tool calls and in every command or script I hand over to run; every other command (`git`, `gh`, `go`, `make`, ...) runs bare.
-- Heavy builds/tests (go test ./..., make test, compilers): cap at half the cores (8 of 16), e.g. `GOMAXPROCS=8 GOFLAGS=-p=8 nice -n 10 …`, `make -j8`.
+- Heavy builds/tests (go test ./..., make test, compilers, decompilers): cap at half the machine's physical cores; check the count first (macOS: `sysctl -n hw.physicalcpu`, Linux: `lscpu`), e.g. with 8 cores `GOMAXPROCS=4 GOFLAGS=-p=4 nice -n 10 …`, `make -j4`.
 - Test only what a change can reach: the changed packages and their importers (`go list` reverse deps), plus a sibling a changed output feeds; leave the full suite to CI and say so, even when a repo's done-definition asks for it locally.
 - Never `pkill -f`/`pgrep -f` a literal inside `bash -c`/`docker exec … bash -c` (self-match); track PIDs or use `timeout`; never kill by name in shared containers.
 - Memories: general lessons go to `~/.dotfiles/packages/claude/.claude/CLAUDE.md`, ROS/dev-container ones to `~/.dotfiles/packages/claude/.claude/context/{ros,devcontainer}.md` (injected by the SessionStart hook) (propose first, keep terse); project memory only for workspace-specific facts.
