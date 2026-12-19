@@ -116,7 +116,8 @@
   "spinnerTipsEnabled": false,
   "modelSettings": {
     "claude-opus-5-5": {
-      "autoCompactWindow": 400000
+      "autoCompactWindow": 400000,
+      "effortLevel": "medium"
     }
   },
   "promptSuggestionEnabled": false,
