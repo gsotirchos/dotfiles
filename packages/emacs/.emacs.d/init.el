@@ -2680,6 +2680,7 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
   (org-export-with-toc nil)
   (org-src-preserve-indentation t)
   (org-confirm-babel-evaluate nil)
+  (org-babel-load-languages '((emacs-lisp . t) (shell . t)))
   (org-latex-packages-alist
    (list (with-temp-buffer
            (insert-file-contents math-commands-file)
@@ -2790,6 +2791,16 @@ delete those blank lines, as nothing precedes a heading at `bobp' either."
   :hook org-mode
   ;; :custom (org-appear-autolinks t)
   )
+
+(use-package ob-shell
+  :ensure nil
+  :after org
+  :defines org-babel-default-header-args:bash
+  :config
+  ;; Blocks run in a non-interactive Bash, which reads no startup files and expands no aliases.
+  ;; The aliases depend on variables set by ~/.bash_profile, e.g. OS.
+  (setf (alist-get :prologue org-babel-default-header-args:bash)
+        "shopt -s expand_aliases\nsource ~/.bash_profile\nsource ~/.bash_aliases"))
 
 (use-package ob-mermaid
   :after org
