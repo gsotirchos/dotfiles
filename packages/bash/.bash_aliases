@@ -118,11 +118,20 @@ function lan-bypass {
     nmcli device reapply wlp1s0
 }
 
+# keep colors through pipes in a terminal, but print none without one (e.g. Org Babel blocks)
+if [[ -t 1 ]]; then
+    color_when="always"
+    tree_color_flag="-C"
+else
+    color_when="never"
+    tree_color_flag="-n"
+fi
+
 alias rm=trash     # trash files instead of deleting
 alias mv="mv -iv"  # confirmatory, verbose
 alias cp="cp -ivr" # confirmatory, verbose, recursive
 alias ln="ln -iv"  # confirmatory, verbose
-alias ls="ls -vh --color=always \
+alias ls="ls -vh --color=${color_when} \
     --group-directories-first"    # human-readable, version-ordered, colored, dirs first
 alias ll="ls -l"                  # ll := list
 alias la="ls -la"                 # la := list all
@@ -180,7 +189,7 @@ if command -v "docker" &> /dev/null; then
     alias ds=devcontainer-shell
 fi
 alias tree="tree \
-    -FNC -L 2 \
+    -FN ${tree_color_flag} -L 2 \
     --dirsfirst \
     -I '.DS_Store|.localized|._*' --matchdirs"
 alias ports="lsof -i -P -n | env grep LISTEN" # see what is listening on which ports
@@ -207,10 +216,13 @@ if ! command -v "open" &> /dev/null; then
 fi
 
 if command -v "rg" &> /dev/null; then
-    alias grep='rg -p -uu -g "!.git" -g "!.venv" -g "!.conda" -g "!.pixi" -g "!pack"'
+    alias grep="rg --color=${color_when} --heading --line-number -uu \
+        -g '!.git' -g '!.venv' -g '!.conda' -g '!.pixi' -g '!pack'"
 else
     alias grep='env grep --color -I -H -E -n -r --exclude-dir={.git,.venv,.conda,.pixi,pack}'
 fi
+
+unset color_when tree_color_flag
 
 if command -v "fdfind" &> /dev/null; then
     alias fd="fdfind"
