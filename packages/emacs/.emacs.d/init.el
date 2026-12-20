@@ -274,8 +274,8 @@ Callers edit their own entries of it in place, so modes sharing it compose."
           :lisp-dir "lisp" :make "autoloads")
      ,@(when (eq system-type 'gnu/linux)
          ;; Not named sysml-mode: MELPA has an unrelated package of that name.
-         ;; TODO: Pin :branch to the first OpenSysML release tag with PR #2806.
-         '((opensysml :url "https://github.com/Open-MBEE/OpenSysML" :lisp-dir "editors/emacs"
+         '((opensysml :url "https://github.com/Open-MBEE/OpenSysML" :branch "v0.14.0"
+                      :lisp-dir "editors/emacs"
                       :main-file "sysml-mode.el" :ignored-files ("sysml-lsp.el"))))))
   (package-vc-allow-build-commands '(org))
   :config
@@ -1308,18 +1308,6 @@ VC caches a file visited while untracked as having no backend until
                           :slant 'normal
                           :weight 'normal
                           :height 0.92)))
-  ;; TODO: Report upstream (https://github.com/dgutov/diff-hl/issues) that
-  ;; `diff-hl-make-temp-file-name' should use `sha1' instead of `t', then
-  ;; drop this override once fixed.
-  (defun patch/diff-hl-make-temp-file-name (file rev &optional manual)
-    "Like `diff-hl-make-temp-file-name', but name the file by a hash of FILE.
-The upstream path-based name exceeds NAME_MAX for deeply nested files."
-    (let ((auto-save-file-name-transforms
-           `((".*" ,temporary-file-directory sha1)))
-          (buffer-file-name file))
-      (concat (make-auto-save-file-name)
-              ".~" (subst-char-in-string ?/ ?_ rev)
-              (unless manual ".") "~")))
   ;; TODO: Drop once https://github.com/dgutov/diff-hl/issues/274 is fixed.
   (defun patch/diff-hl-flydiff-diff-switches (changes-buffer &rest args)
     (diff-hl-with-diff-switches (apply changes-buffer args)))
@@ -1371,8 +1359,6 @@ blanked, to the line's own `wrap-prefix'.  Return OVL."
               #'my/diff-hl-highlight-wrapped-rows)
   (advice-add 'diff-hl-add-highlighting :around
               #'patch/diff-hl-add-highlighting-after-bol)
-  (advice-add 'diff-hl-make-temp-file-name :override
-              #'patch/diff-hl-make-temp-file-name)
   (advice-add 'diff-hl-flydiff-changes-buffer :around
               #'patch/diff-hl-flydiff-diff-switches)
   (my/diff-hl-faces)
