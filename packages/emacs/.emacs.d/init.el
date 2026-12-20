@@ -1739,7 +1739,11 @@ the line following an item onto it."
   :config
   ;; TODO: Report upstream; `markdown-ts--fontify-latex-block' is private.
   (advice-add 'markdown-ts--fontify-latex-block :around
-              #'patch/markdown-ts-appear-mathjax-keep-delimiters))
+              #'patch/markdown-ts-appear-mathjax-keep-delimiters)
+  ;; Measuring windows on other frames selects them, which makes the minibuffer jump.
+  ;; TODO: Report upstream; tables do not rewrap while a prompt is open.
+  (advice-add 'markdown-ts-appear-table--refresh-windows :before-until
+              #'active-minibuffer-window))
 
 (use-package mathjax :defer t)
 
