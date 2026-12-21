@@ -11,3 +11,4 @@
 - Links to ROS docs/sources (docs.ros.org, GitHub branches): the distro in use (e.g. `jazzy`), never `rolling`.
 - Tests that talk over ROS: `ament_add_ros_isolated_gtest`/`_pytest` (test_depend `ament_cmake_ros`), not `ament_add_gtest`.
 - Launch-test fixtures: existing nodes in the launch description (`static_transform_publisher`, `image_publisher`, `ros2 bag play`), `cv_bridge` for images, `transforms3d` for rotations; hand-write only the scene itself.
+- vcs `.repos` pins during development: branch names (no hashes to bump on every amend), each with `# TODO(<ticket-id>): point to a release` on the line above its entry, added in the commit that pins it; releases before merging. A failing `repos-versions-validation` hook on these is expected.
