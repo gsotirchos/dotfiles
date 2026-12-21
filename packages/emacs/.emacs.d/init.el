@@ -2567,6 +2567,12 @@ ORIG and POS are as for `nxml-compute-indent-in-start-tag'."
 
 (use-package ros-face)
 
+(use-package my-calc-rotation
+  :ensure nil
+  :load-path "site-lisp/"
+  :after calc
+  :demand t)
+
 
 ;; LaTeX
 
