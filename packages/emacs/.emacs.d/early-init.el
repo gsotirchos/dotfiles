@@ -68,6 +68,11 @@
                      (name . "Built-in Retina Display")
                      (source . "User")))))))
 
+;; Match the macOS Command and Option modifiers
+(when (eq system-type 'gnu/linux)
+  (setq-default x-super-keysym 'meta
+                x-meta-keysym 'alt))
+
 ;; UI Tweaks
 (unless (and (eq system-type 'darwin)
              (display-graphic-p))
