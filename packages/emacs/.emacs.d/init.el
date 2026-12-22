@@ -1379,7 +1379,9 @@ blanked, to the line's own `wrap-prefix'.  Return OVL."
    :map magit-section-mode-map
    ("<tab>" . magit-section-toggle)
    ("C-<tab>" . nil))
-  :custom (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
+  :custom
+  (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
+  (magit-diff-refine-hunk 'all)
   :preface
   (defun my/magit-mode-hook ()
     ;; (setq-local truncate-lines nil)
@@ -2076,7 +2078,7 @@ kill Aspell first so that it cannot save the word back."
   :ensure nil
   :no-require t
   :hook ((python-base-mode sh-base-mode c-ts-base-mode LaTeX-mode nxml-mode sysml-base-mode
-          yaml-ts-mode)
+                           yaml-ts-mode)
          . my/eglot-ensure-file-buffer)
   :bind (:map my/personal-map ("er" . eglot-rename))
   :custom
