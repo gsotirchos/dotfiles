@@ -1305,9 +1305,6 @@ VC caches a file visited while untracked as having no backend until
                           :slant 'normal
                           :weight 'normal
                           :height 0.92)))
-  ;; TODO: Drop once https://github.com/dgutov/diff-hl/issues/274 is fixed.
-  (defun patch/diff-hl-flydiff-diff-switches (changes-buffer &rest args)
-    (diff-hl-with-diff-switches (apply changes-buffer args)))
   ;; TODO: Drop once Emacs's `vertical-motion' finds the screen lines of a
   ;; line that starts with a display string (bug report pending).
   (defun patch/diff-hl-add-highlighting-after-bol
@@ -1356,8 +1353,6 @@ blanked, to the line's own `wrap-prefix'.  Return OVL."
               #'my/diff-hl-highlight-wrapped-rows)
   (advice-add 'diff-hl-add-highlighting :around
               #'patch/diff-hl-add-highlighting-after-bol)
-  (advice-add 'diff-hl-flydiff-changes-buffer :around
-              #'patch/diff-hl-flydiff-diff-switches)
   (my/diff-hl-faces)
   (add-hook 'after-load-theme-hook #'my/diff-hl-faces)
   (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
