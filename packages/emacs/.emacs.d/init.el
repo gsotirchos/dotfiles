@@ -918,6 +918,11 @@ STATE defaults to `normal'.")
   :hook ((org-mode markdown-ts-mode LaTeX-mode) . my/evil-surround-add-math-pairs)
   :config (global-evil-surround-mode 1))
 
+(use-package reverse-im
+  :demand t
+  :custom (reverse-im-input-methods '("greek"))
+  :config (reverse-im-mode 1))
+
 (use-package corfu
   :demand t
   :bind
