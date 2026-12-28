@@ -259,11 +259,14 @@ sudo apt install -y vim-gtk3 \
     || sudo apt install -y vim
 
 # --- emacs (graphical) ---------------------------------------------
-if command -v emacs &> /dev/null; then
-    header "Emacs already installed — skipping."
-elif prompt_yn "Install Emacs (GTK graphical)?"; then
+# The Emacs configuration needs Emacs 31, which the Ubuntu archive lacks. The
+# archive's Emacs has to go, as /usr/bin precedes /snap/bin in PATH.
+if snap list emacs &> /dev/null; then
+    header "Emacs snap already installed — skipping."
+elif prompt_yn "Install the Emacs snap (GTK graphical), replacing any apt Emacs?"; then
     header "Installing Emacs (GTK graphical)"
     sudo snap install emacs --channel=pgtk/stable --classic
+    sudo apt remove -y emacs-common
 fi
 
 # --- OpenSysML (SysML v2 CLI and language server) ------------------
