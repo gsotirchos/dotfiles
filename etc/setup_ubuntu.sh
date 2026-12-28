@@ -173,19 +173,11 @@ if command -v clangd &> /dev/null; then
 elif prompt_yn "Install LLVM/Clang 18?"; then
     header "Installing LLVM/Clang 18"
     clang_ver="18"
-    llvm_sh="$(mktemp)"
-    if curl -fsSL "https://apt.llvm.org/llvm.sh" -o "${llvm_sh}"; then
-        chmod +x "${llvm_sh}"
-        if ! sudo bash "${llvm_sh}" "${clang_ver}" all; then
-            echo "  LLVM APT installer failed (Ubuntu 26.04 may not be listed yet)."
-            echo "  Falling back to main Ubuntu repos."
-            sudo apt install -y clang clangd clang-format clang-tidy
-        fi
-    else
-        echo "  Could not download llvm.sh — falling back to main repos."
-        sudo apt install -y clang clangd clang-format clang-tidy
-    fi
-    rm -f "${llvm_sh}"
+    sudo apt install -y \
+        "clang-${clang_ver}" \
+        "clangd-${clang_ver}" \
+        "clang-format-${clang_ver}" \
+        "clang-tidy-${clang_ver}"
     for tool in clang clangd clang-format clang-tidy; do
         if [[ ! -e "/usr/bin/${tool}" ]] \
             && command -v "${tool}-${clang_ver}" &> /dev/null; then
