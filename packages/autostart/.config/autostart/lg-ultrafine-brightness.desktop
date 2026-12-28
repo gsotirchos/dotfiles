@@ -1,5 +1,0 @@
-[Desktop Entry]
-Name=auto-brightness
-Comment=Auto-adjust brightness for the active display (iMac panel or LG UltraFine)
-Exec=/home/george/.dotfiles/bin/brightness daemon
-Type=Application

@@ -13,7 +13,7 @@ sensor for it.
 | `bin/linux/brightness` | Bash orchestrator: CLI + background auto-adjust daemon. |
 | `bin/linux/lg-brightness` | Python (stdlib only) helper: get/set LG brightness over `hidraw`. |
 | `etc/udev/90-lg-ultrafine.rules` | Grants the LG `hidraw` node to the logged-in user (no sudo). |
-| `packages/autostart/.config/autostart/lg-ultrafine-brightness.desktop` | Starts `brightness daemon` at GNOME login. |
+| `packages/autostart-linux/.config/autostart/lg-ultrafine-brightness.desktop` | Starts `brightness daemon` at GNOME login. |
 
 The iMac internal panel is driven via the [`light`](https://github.com/haikarainen/light)
 utility; the LG is driven via a `hidraw` HID feature report (see
@@ -136,7 +136,7 @@ Observed reference: the LG sensor reads ~7 indoors and ~34 in brighter light, so
 ## Running the daemon
 
 - **At login (default):** the autostart `.desktop` runs `brightness daemon`
-  (symlinked into `~/.config/autostart/` by Stow; only stowed on `iMac14,1`).
+  (symlinked into `~/.config/autostart/` by Stow; stowed on all Linux hosts).
   No terminal, no sudo.
 - **Now, without re-login:**
 

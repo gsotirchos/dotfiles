@@ -93,9 +93,13 @@ if command -v keyd &> /dev/null; then
     header "keyd already installed — skipping Copilot key remap."
 elif prompt_yn "Remap the Copilot key to a plain Super key (installs keyd)?"; then
     header "Remapping Copilot key → Super (via keyd)"
-    # keyd is only in the archive from Ubuntu 25.04 on; use the PPA for 24.04.
-    sudo add-apt-repository -y ppa:keyd-team/ppa
-    sudo apt update
+    # keyd is in the main archive from Ubuntu 25.04 on; fall back to the PPA
+    # only when the archive lacks it (e.g. 24.04). The PPA has no Release file
+    # for newer releases, so adding it unconditionally breaks `apt update`.
+    if ! apt-cache show keyd &> /dev/null; then
+        sudo add-apt-repository -y ppa:keyd-team/ppa
+        sudo apt update
+    fi
     sudo apt install -y keyd
     sudo systemctl enable --now keyd
 fi
