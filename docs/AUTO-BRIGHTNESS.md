@@ -23,16 +23,17 @@ utility; the LG is driven via a `hidraw` HID feature report (see
 
 ```text
 brightness get            print effective brightness (0-100)
-brightness set <0-100>    set absolute brightness (switches to manual)
-brightness up [step]      increase brightness (switches to manual)
-brightness down [step]    decrease brightness (switches to manual)
+brightness set <0-100>    set absolute brightness (new auto baseline)
+brightness up [step]      increase brightness (new auto baseline)
+brightness down [step]    decrease brightness (new auto baseline)
 brightness auto           resume sensor-driven auto-adjust
+brightness manual         pause auto-adjust
 brightness daemon         run the background auto-adjust loop
-brightness status         show display, mode, daemon state, sensor, curve target
+brightness status         show display, mode, daemon state, sensor, baseline, target
 ```
 
-`up`/`down`/`set` switch the mode to **manual**; `auto` switches it back. The
-default step is 5 points.
+`up`/`down`/`set` keep the mode and set a new [baseline](#user-baseline) for auto.
+`manual` pauses auto-adjust; `auto` resumes it. The default step is 5 points.
 
 ## How it works
 
@@ -84,6 +85,8 @@ each candidate node).
 brightness. State lives under `${XDG_RUNTIME_DIR}/brightness/`:
 
 - `mode` — `auto` or `manual`. The daemon only adjusts in `auto`.
+- `adjusted-<display>` — the level last chosen with `set`/`up`/`down`, until the
+  daemon turns it into a baseline.
 
 Tunables at the top of `bin/linux/brightness`:
 
@@ -109,6 +112,17 @@ LG_X2=80       # LG sensor reading -> maximum brightness
 CURVE_Y1=10    # minimum brightness (%)
 CURVE_Y2=100   # maximum brightness (%)
 ```
+
+### User baseline
+
+An adjustment sets a factor on the curve, `chosen level / curve level` at the
+current ambient reading, so auto keeps the chosen level in this light and scales
+it in other light. For example, choosing 40 where the curve gives 100 sets the
+factor to 0.4; where the curve gives 57, auto then aims for 23. The result is
+clamped to `CURVE_Y1`..`CURVE_Y2`.
+
+The factor is stored per display in `~/.local/state/brightness/` and survives
+reboots. Delete the display's file (`lg` or `imac`) to return to the plain curve.
 
 ### Calibrating
 

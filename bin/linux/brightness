@@ -4,12 +4,13 @@
 # LG UltraFine display (only one is the active output at a time).
 #
 #   brightness get            print effective brightness (0-100)
-#   brightness set <0-100>    set absolute brightness (switches to manual)
-#   brightness up [step]      increase brightness (switches to manual)
-#   brightness down [step]    decrease brightness (switches to manual)
+#   brightness set <0-100>    set absolute brightness (new auto baseline)
+#   brightness up [step]      increase brightness (new auto baseline)
+#   brightness down [step]    decrease brightness (new auto baseline)
 #   brightness auto           resume sensor-driven auto-adjust
+#   brightness manual         pause auto-adjust
 #   brightness daemon         run the background auto-adjust loop
-#   brightness status         show display, mode, sensor and curve target
+#   brightness status         show display, mode, sensor, baseline and target
 #
 # The active display is detected from the kernel: the internal panel only
 # registers a /sys/class/backlight device when it is the active output, so its
@@ -27,6 +28,7 @@ MIN_STEP=10 # ignore auto changes smaller than this many points
 
 STATE_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/brightness"
 MODE_FILE="${STATE_DIR}/mode"
+BASELINE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/brightness"
 
 # Per-display ambient-light curve (logarithmic). x1/x2 are the sensor's min/max
 # raw readings; y1/y2 the brightness range. The two sensors use different
@@ -109,11 +111,16 @@ get_brightness() {
     fi
 }
 
+clamp() {
+    local value="$1" min="$2" max="$3"
+    [[ "${value}" -lt "${min}" ]] && value="${min}"
+    [[ "${value}" -gt "${max}" ]] && value="${max}"
+    echo "${value}"
+}
+
 set_brightness() {
-    local display="$1" value="$2"
-    # clamp to 0..100
-    [[ "${value}" -lt 0 ]] && value=0
-    [[ "${value}" -gt 100 ]] && value=100
+    local display="$1" value
+    value="$(clamp "$2" 0 100)"
     if [[ "${display}" == "imac" ]]; then
         light -S "${value}"
     else
@@ -162,28 +169,67 @@ set_mode() {
     echo "$1" > "${MODE_FILE}"
 }
 
+# --- user baseline ------------------------------------------------------------
+# The baseline is a per-display factor on the curve. `set`/`up`/`down` only
+# record the chosen level; the daemon, which keeps the sensor awake, turns it
+# into the factor that makes the curve yield that level in the current light.
+adjustment_file() {
+    echo "${STATE_DIR}/adjusted-$1"
+}
+
+get_baseline() {
+    local file="${BASELINE_DIR}/$1"
+    [[ -r "${file}" ]] && cat "${file}" || echo "1"
+}
+
+adjust_brightness() {
+    local display="$1" value
+    value="$(clamp "$2" 0 100)"
+    mkdir -p "${STATE_DIR}"
+    echo "${value}" > "$(adjustment_file "${display}")"
+    set_brightness "${display}" "${value}"
+}
+
+learn_baseline() {
+    local display="$1" measurement="$2" file value curve
+    file="$(adjustment_file "${display}")"
+    [[ -s "${file}" ]] || return 1
+    value="$(cat "${file}")"
+    rm -f "${file}"
+    curve="$(calculate_new_brightness "${display}" "${measurement}")"
+    mkdir -p "${BASELINE_DIR}"
+    echo "${value} / ${curve}" | bc -l > "${BASELINE_DIR}/${display}"
+}
+
+calculate_target() {
+    local display="$1" measurement="$2" curve scaled
+    curve="$(calculate_new_brightness "${display}" "${measurement}")"
+    scaled="$(echo "${curve} * $(get_baseline "${display}")" | bc -l)"
+    clamp "$(printf "%.0f" "${scaled}")" "${CURVE_Y1}" "${CURVE_Y2}"
+}
+
 # --- commands -----------------------------------------------------------------
 cmd_get() {
     get_brightness "$(detect_display)"
 }
 
 cmd_set() {
-    local value="$1" display
-    display="$(detect_display)"
-    set_mode "manual"
-    set_brightness "${display}" "${value}"
+    adjust_brightness "$(detect_display)" "$1"
 }
 
 cmd_step() {
     local sign="$1" step="${2:-${DEFAULT_STEP}}" display current
     display="$(detect_display)"
     current="$(get_brightness "${display}")"
-    set_mode "manual"
-    set_brightness "${display}" "$((current + sign * step))"
+    adjust_brightness "${display}" "$((current + sign * step))"
 }
 
 cmd_auto() {
     set_mode "auto"
+}
+
+cmd_manual() {
+    set_mode "manual"
 }
 
 # Print the live sensor reading and the brightness the curve maps it to, to
@@ -197,8 +243,10 @@ cmd_status() {
         "$(pgrep -fc "${0##*/} daemon" > /dev/null && echo running || echo stopped)"
     printf "current: %s\n" "$(get_brightness "${display}")"
     if measurement="$(sensor_value "${display}")"; then
-        target="$(calculate_new_brightness "${display}" "${measurement}")"
+        target="$(calculate_target "${display}" "${measurement}")"
         printf "sensor:  %s\n" "${measurement}"
+        printf "baseline: %.2f  (factor on the curve)\n" \
+            "$(get_baseline "${display}")"
         printf "target:  %s  (auto would aim here)\n" "${target}"
     else
         printf "sensor:  (unavailable)\n"
@@ -238,7 +286,11 @@ cmd_daemon() {
             sleep "${SLEEP_DELAY}"
             continue
         }
-        new="$(calculate_new_brightness "${display}" "${measurement}")"
+        if learn_baseline "${display}" "${measurement}"; then
+            previous=0
+            cnt=0
+        fi
+        new="$(calculate_target "${display}" "${measurement}")"
         current="$(get_brightness "${display}")"
 
         # only react to meaningful changes, and only after the target has been
@@ -263,7 +315,7 @@ cmd_daemon() {
 }
 
 usage() {
-    sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 cmd="${1:-}"
@@ -274,6 +326,7 @@ case "${cmd}" in
     up) cmd_step 1 "${1:-}" ;;
     down) cmd_step -1 "${1:-}" ;;
     auto) cmd_auto ;;
+    manual) cmd_manual ;;
     daemon) cmd_daemon ;;
     status) cmd_status ;;
     -h | --help | help | "") usage ;;
