@@ -90,7 +90,8 @@ fi
 # keyd config lives under /etc/keyd (system path), so it is stowed only
 # when keyd is installed. Targeting /etc/keyd rather than /etc keeps stow
 # from scanning /etc's own absolute symlinks (e.g. /etc/localtime).
-if [[ "${os}" == "linux" ]] && command -v keyd &> /dev/null; then
+# Debian and Ubuntu package the binary as keyd.rvaiya.
+if [[ "${os}" == "linux" ]] && command -v keyd keyd.rvaiya &> /dev/null; then
     echo -e "${bright_style}- Stowing keyd config (/etc/keyd)${normal_style}"
     sudo mkdir -p /etc/keyd
     sudo stow -vd "${dotfiles}/packages" -t /etc/keyd -R keyd

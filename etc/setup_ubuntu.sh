@@ -89,10 +89,11 @@ sudo udevadm trigger --subsystem-match=hidraw
 echo "  Note: replug the LG display (or re-login) for access to take effect."
 
 # --- keyd (for remapping modifiers) ---------------------------------
-if command -v keyd &> /dev/null; then
-    header "keyd already installed — skipping Copilot key remap."
-elif prompt_yn "Remap the Copilot key to a plain Super key (installs keyd)?"; then
-    header "Remapping Copilot key → Super (via keyd)"
+# Debian and Ubuntu package the binary as keyd.rvaiya.
+if command -v keyd keyd.rvaiya &> /dev/null; then
+    header "keyd already installed - skipping."
+elif prompt_yn "Install keyd to remap modifiers (Alt/Super swap, Caps Lock as Ctrl; required by xremap)?"; then
+    header "Installing keyd"
     # keyd is in the main archive from Ubuntu 25.04 on; fall back to the PPA
     # only when the archive lacks it (e.g. 24.04). The PPA has no Release file
     # for newer releases, so adding it unconditionally breaks `apt update`.
