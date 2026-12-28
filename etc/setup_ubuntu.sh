@@ -71,7 +71,7 @@ sudo apt install -y \
     light \
     gnome-tweaks \
     dconf-editor \
-    chrome-gnome-shell \
+    gnome-browser-connector \
     fonts-ubuntu
 
 # --- backlight permissions (for light utility) ----------------------
